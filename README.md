@@ -20,14 +20,14 @@ By processing raw PHI data, the pipeline reduces regulatory risk (e.g., HIPAA vi
 The solution is orchestrated by the `AnonymizationPipelineDriver` and runs in two sequential stages:
 
 ### **Job 1: PHI Identification and Anonymization**
-* **Input:** Raw PHI data from **MapR-DB (`/user/mapr/phi_raw_data`)**
+* **Input:** Raw PHI data from **HBase / MapR-DB** (`phi_raw_data` by default, configurable via `-Dphi.pipeline.raw.table=/user/mapr/phi_raw_data`)
 * **Mapper (`PHIAnonymizationMapper`):** Reads the raw records, hashes key PHI fields (e.g., Patient Name $\rightarrow$ Anonymized ID), and retains non-PHI metadata.
 * **Output:** Key-Value text files to **MapR-FS (`/tmp/phi_intermediate_data`)**
 
 ### **Job 2: Archival Storage Preparation and Tagging**
-* **Input:** Anonymized data from **MapR-FS (`/tmp/phi_intermediate_data`)**
-* **Reducer (`ArchivalTagReducer`):** Aggregates the records (if needed) and applies a **Retention Tag** (`RET_GROUP_A_LONG_TERM`) based on metadata.
-* **Output:** Final, anonymized records written back to an **Archival MapR-DB table (`/user/mapr/phi_archive_data`)**
+* **Input:** Anonymized data from **MapR-FS (`/tmp/phi_intermediate_data`)** via `KeyValueTextInputFormat`
+* **Reducer (`ArchivalTagReducer`):** Aggregates the records (if needed) and applies a **Retention Tag** (`RET_GROUP_A_LONG_TERM` for visits before 2020, `RET_GROUP_B_STANDARD` otherwise) based on metadata.
+* **Output:** Final, anonymized records written back to an **Archival HBase / MapR-DB table** (`phi_archive_data` by default, configurable via `-Dphi.pipeline.archive.table=/user/mapr/phi_archive_data`)
 
 ## 3. Setup and Execution
 
@@ -37,12 +37,12 @@ The solution is orchestrated by the `AnonymizationPipelineDriver` and runs in tw
 2.  Java 11 installed.
 3.  Apache Maven installed.
 
-### **Build**
+### **Build & Test**
 
 ```bash
-mvn clean package -DskipTests
+mvn clean package
 ```
-This command generates the runnable fat JAR: **target/phi-anonymization-pipeline-1.0.0-SNAPSHOT-jar-with-dependencies.jar.**
+This command runs the JUnit 5 unit test suite and generates the runnable fat JAR: **target/phi-anonymization-pipeline-1.0.0-SNAPSHOT-jar-with-dependencies.jar.**
 
 ### **Run**
 
