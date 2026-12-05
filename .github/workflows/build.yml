@@ -8,6 +8,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,9 +26,9 @@ jobs:
         distribution: 'temurin'
         cache: 'maven'
 
-    - name: Build with Maven
-      # The fat JAR will be created by the assembly plugin defined in pom.xml
-      run: mvn -B package --file pom.xml -DskipTests
+    - name: Build and test with Maven
+      # Run unit tests and assemble the fat JAR via maven-assembly-plugin
+      run: mvn -B test package --file pom.xml
 
     - name: Upload Artifact (The MapReduce JAR)
       uses: actions/upload-artifact@v4
